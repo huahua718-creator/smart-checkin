@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>智慧入場券驗票系統 - 驗票端</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/scanner.js" defer></script>
+</head>
+<body class="driver-body">
+
+  <!-- 啟動 / 登入遮罩 -->
+  <div id="boot-screen" class="boot-screen">
+    <div class="boot-card">
+      <h1 id="boot-title">🎫 智慧入場券驗票端</h1>
+      <p id="boot-subtitle">請掃描站點專屬 QR Code 開啟，或手動輸入站點編號與金鑰登入</p>
+      <div id="boot-error" class="error-text"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="input-gate">驗票站點／入口編號（例如 GATE-A、VIP-1、BUS-A01）</label>
+          <input id="input-gate" class="search-input" type="text" placeholder="GATE-A" autocomplete="off" required>
+        </div>
+        <div class="form-group">
+          <label for="input-token">登入 Token</label>
+          <input id="input-token" class="search-input" type="password" placeholder="請輸入站點專屬金鑰" autocomplete="off" required>
+        </div>
+        <button id="btn-login" type="submit" class="btn-block">載入有效票券名單並啟動相機</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 頂部狀態列 -->
+  <header class="top-bar">
+    <div class="bus-identity">
+      <span id="gate-badge" class="bus-badge">---</span>
+      <div class="route-info">
+        <span id="gate-name" class="route-name">尚未登入</span>
+        <span id="date-label" class="date-label">----/--/--</span>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <select id="session-select" class="session-select" aria-label="切換場次"></select>
+
+      <div class="counter-pill">
+        已入場：<strong id="checked-count">0</strong> / <span id="gate-capacity">100</span> 人
+      </div>
+
+      <button id="sync-indicator" type="button" class="sync-indicator" title="點擊立即同步">
+        <span class="sync-dot"></span>
+        <span id="sync-text">已同步</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 中央相機掃描區 -->
+  <main class="scanner-stage">
+    <div class="scanner-wrapper">
+      <div id="qr-reader"></div>
+      <div class="scanner-overlay-tools">
+        <button id="btn-switch-cam" type="button" class="icon-btn">🔄 切換鏡頭</button>
+        <button id="btn-refresh-roster" type="button" class="icon-btn" title="重新下載最新有效票券名單">📥 更新名單</button>
+      </div>
+    </div>
+    <p id="scanner-hint" class="scanner-hint">請將入場券 QR Code 對準取景框（離線秒速驗票）</p>
+    <div id="last-scan-bar" class="last-scan-bar">等待掃描中...</div>
+  </main>
+
+  <!-- 底部功能列 -->
+  <footer class="bottom-bar">
+    <button id="btn-open-manual" type="button" class="action-btn primary">
+      <span class="btn-icon">✍️</span>
+      <span>手動補登</span>
+    </button>
+    <button id="btn-open-boarded" type="button" class="action-btn">
+      <span class="btn-icon">📋</span>
+      <span>入場名單</span>
+    </button>
+    <button id="btn-sync-now" type="button" class="action-btn">
+      <span class="btn-icon">☁️</span>
+      <span>立即同步</span>
+    </button>
+  </footer>
+
+  <!-- 全螢幕驗票回饋層 -->
+  <div id="feedback-overlay" class="feedback-overlay" role="alert">
+    <div id="feedback-icon" class="feedback-icon">✔</div>
+    <div id="feedback-title" class="feedback-title">VIP貴賓 王小明</div>
+    <div id="feedback-subtitle" class="feedback-subtitle">核准入場</div>
+    <div id="feedback-meta" class="feedback-meta">點擊畫面可立即關閉</div>
+  </div>
+
+  <!-- Modal 1：現場手動補登 -->
+  <div id="modal-manual" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>✍️ 手動補登（離線可用）</h2>
+        <button type="button" class="close-btn" data-close="modal-manual">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input id="manual-search" class="search-input" type="text" placeholder="輸入姓名、票券編號或組別／票種關鍵字...">
+        <div id="manual-results" class="student-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2：本場次已入場 / 未報到名單 -->
+  <div id="modal-boarded" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="boarded-modal-title">📋 本站入場名單</h2>
+        <button type="button" class="close-btn" data-close="modal-boarded">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;gap:8px;margin-bottom:12px;">
+          <button id="tab-boarded" type="button" class="btn-sm btn-confirm" style="flex:1;">已入場 (<span id="tab-boarded-num">0</span>)</button>
+          <button id="tab-missing" type="button" class="btn-sm btn-disabled" style="flex:1;">尚未報到 (<span id="tab-missing-num">0</span>)</button>
+        </div>
+        <div id="boarded-list" class="student-list"></div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧電子入場券 - 自助查詢與換發</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="js/ticket.js" defer></script>
+</head>
+<body class="student-body">
+  <div class="student-container">
+    <header class="student-header">
+      <span id="app-pill" class="logo-pill">🎫 智慧入場券系統</span>
+      <h1>電子入場券查詢</h1>
+      <p>入場前可出示手機電子條碼，或於票券遺失時辦理自助掛失換發</p>
+    </header>
+
+    <!-- 登入驗證卡片 -->
+    <section id="login-card" class="card-light">
+      <div id="ticket-error" class="error-text" style="color:#b91c1c;background:#fef2f2;border-color:#fecaca;"></div>
+
+      <form id="ticket-login-form">
+        <div class="form-group">
+          <label for="holder-id" style="color:#334155;">票券／參與者編號（學號、訂單號或報名編號）</label>
+          <input id="holder-id" class="input-light" type="text" placeholder="請輸入編號（例如 T2026001）" autocomplete="username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="holder-pin" style="color:#334155;">驗證碼（預設 4 碼）</label>
+          <input id="holder-pin" class="input-light" type="password" inputmode="numeric" maxlength="8" placeholder="例如 0815" autocomplete="current-password" required>
+        </div>
+
+        <label class="checkbox-row">
+          <input id="remember-id" type="checkbox" checked>
+          <span>在此裝置記住我的編號</span>
+        </label>
+
+        <button id="btn-query" type="submit" class="btn-block">查詢電子入場券</button>
+      </form>
+    </section>
+
+    <!-- 電子入場券卡片 -->
+    <section id="pass-card" class="card-light hidden">
+      <div class="pass-header">
+        <div>
+          <div id="pass-name" class="pass-name">王小明</div>
+          <div id="pass-group" class="pass-class">VIP貴賓 · 編號 T2026001</div>
+        </div>
+        <span id="pass-date" class="badge badge-blue" style="font-size:0.82rem;padding:4px 10px;">----/--/--</span>
+      </div>
+
+      <div class="bus-grid">
+        <div class="bus-slot">
+          <div class="bus-slot-label">允許入場入口／區域</div>
+          <div id="pass-gates" class="bus-slot-value" style="font-size:1.05rem;">全區通行</div>
+        </div>
+        <div class="bus-slot">
+          <div class="bus-slot-label">適用場次／時段</div>
+          <div id="pass-sessions" class="bus-slot-value" style="font-size:1.05rem;">全日</div>
+        </div>
+      </div>
+
+      <div class="qr-box">
+        <div id="ticket-qrcode"></div>
+        <div id="pass-serial" class="qr-serial">----</div>
+      </div>
+
+      <div class="brightness-tip">
+        💡 入場前請將手機螢幕亮度調高，以利驗票鏡頭快速掃描
+      </div>
+
+      <!-- 掛失換發折疊區 -->
+      <details id="reissue-details" class="reissue-details">
+        <summary>⚠️ 票券遺失或外流？作廢舊碼並換發新 QR Code</summary>
+        <div class="reissue-body">
+          <p id="reissue-quota-text">自助換發次數：0 / 2 次</p>
+          <p style="margin-top:6px;">
+            按下換發後，原本的紙本或舊版 QR Code 將<strong>立即永久失效</strong>，拾獲或截圖者無法盜刷入場。
+          </p>
+          <button id="btn-reissue" type="button" class="btn-danger">確認掛失並立即換發新條碼</button>
+        </div>
+      </details>
+
+      <button id="btn-logout" type="button" class="btn-outline">切換其他編號 / 重新查詢</button>
+    </section>
+  </div>
+</body>
+</html>
