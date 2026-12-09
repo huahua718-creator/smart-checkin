@@ -11,7 +11,7 @@ const CONFIG = {
   SPREADSHEET_ID: '1IhCz0RBl1k0H15ppR7I5-B_R8S2bW-LR8R7Qy6OhF_4',
   TIMEZONE: 'Asia/Taipei',
   MAX_SELF_REISSUE: 2,
-  DEFAULT_FRONTEND_URL: 'https://your-ticket-app.vercel.app',
+  DEFAULT_FRONTEND_URL: 'https://smart-checkin-pink.vercel.app',
   SHEETS: {
     GATES: '驗票站點設定',
     TICKETS: '入場券名單',
